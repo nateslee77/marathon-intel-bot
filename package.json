@@ -1,0 +1,26 @@
+{
+  "name": "marathonintel-bot",
+  "version": "1.0.0",
+  "description": "Discord bot for MarathonIntel player stats",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "deploy:dev": "tsx src/deploy-commands.ts",
+    "deploy:prod": "tsx src/deploy-commands.ts --global"
+  },
+  "dependencies": {
+    "axios": "^1.6.8",
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -18,10 +18,21 @@ function getClient(): AxiosInstance {
 
 // ── Response types ──────────────────────────────────────────────────────────
 
+// Shape returned by GET /api/search?q=<query>
+interface SearchResult {
+  id: string;
+  name: string;
+  tag: string;         // e.g. "#1234"
+  platform: string;
+  rank: number;
+  kd: number;
+  winRate: number;
+  competitiveRank: string;
+}
+
 export interface PlayerResolution {
   player_id: string;
   display_name: string;
-  membership_id?: string;
 }
 
 export interface PlayerSummary {
@@ -54,12 +65,31 @@ export interface LeaderboardEntry {
 
 // ── API calls ───────────────────────────────────────────────────────────────
 
-/** GET /api/player/resolve?name=<urlencoded> */
+/**
+ * Resolve a Bungie name (e.g. "sushi#1234") to a player_id + display_name
+ * by calling GET /api/search?q=<name> and finding the exact match.
+ */
 export async function resolvePlayer(name: string): Promise<PlayerResolution> {
-  const { data } = await getClient().get<PlayerResolution>('/api/player/resolve', {
-    params: { name },
+  const { data } = await getClient().get<SearchResult[]>('/api/search', {
+    params: { q: name },
   });
-  return data;
+
+  if (!data || data.length === 0) {
+    throw Object.assign(new Error('Player not found'), { response: { status: 404 } });
+  }
+
+  // Prefer an exact match (case-insensitive) on the full "name#tag" string.
+  // Fall back to the first result if no exact match (partial search).
+  const input = name.toLowerCase().replace(/\s/g, '');
+  const exact = data.find(
+    (r) => `${r.name}${r.tag}`.toLowerCase().replace(/\s/g, '') === input,
+  );
+  const match = exact ?? data[0];
+
+  return {
+    player_id: match.id,
+    display_name: `${match.name}${match.tag}`,
+  };
 }
 
 /** GET /api/player/{player_id}/summary */

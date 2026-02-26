@@ -1,3 +1,4 @@
+import http from 'http';
 import { ChatInputCommandInteraction, Client, Collection, GatewayIntentBits } from 'discord.js';
 import dotenv from 'dotenv';
 
@@ -66,3 +67,16 @@ if (!token) {
 }
 
 client.login(token);
+
+// ── Keepalive for Fly.io ──────────────────────────────────────────────────────
+// Fly expects a process listening on a port. This tiny server satisfies that
+// without adding any real HTTP functionality to the bot.
+if (process.env.NODE_ENV === 'production') {
+  const port = Number(process.env.PORT ?? 8080);
+  http
+    .createServer((_, res) => {
+      res.writeHead(200);
+      res.end('ok');
+    })
+    .listen(port, () => console.log(`🌐 Keepalive listening on port ${port}`));
+}

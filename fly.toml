@@ -1,0 +1,23 @@
+app = "marathonintel-bot"
+primary_region = "ord"
+
+[build]
+
+[env]
+  NODE_ENV = "production"
+
+# Discord bots use a WebSocket — no HTTP port needed.
+# Keep exactly 1 machine running at all times.
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[http_service]
+  # Minimal health check so Fly knows the machine is alive.
+  # The bot doesn't serve HTTP, so we bind a tiny keepalive on 8080.
+  internal_port = 8080
+  force_https = false
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
